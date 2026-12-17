@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T12:59:05.376Z",
+  "generatedAt": "2026-12-17T13:23:39.419Z",
   "count": 170,
   "recipes": [
     {
@@ -16949,13 +16949,13 @@
         },
         {
           "label": "たこ焼き粉",
-          "amt": "90",
+          "amt": "60",
           "unit": "g",
           "linkId": ""
         },
         {
           "label": "水",
-          "amt": "210",
+          "amt": "180",
           "unit": "g",
           "linkId": ""
         }
@@ -16978,11 +16978,11 @@
           "note": false
         },
         {
-          "text": "かつお節3g、たこ焼き粉90gを計量して同じ容器に入れておく",
+          "text": "かつお節3g、たこ焼き粉60gを計量して同じ容器に入れておく",
           "note": false
         },
         {
-          "text": "白だし45g、ごま油6g、水210gを計量し同じ容器に玉子3個を割り入れる",
+          "text": "白だし45g、ごま油6g、水180gを計量し同じ容器に玉子3個を割り入れる",
           "note": false
         },
         {
@@ -17419,7 +17419,7 @@
       "name": "とろろ鉄板焼き",
       "furigana": "トロロテッパンヤキ",
       "category": "限定",
-      "time": "10分",
+      "time": "6分",
       "yieldAmt": null,
       "yieldUnit": "",
       "appOrder": 89,
@@ -17429,6 +17429,12 @@
           "amt": "150",
           "unit": "g",
           "linkId": "SH039"
+        },
+        {
+          "label": "マヨネーズ",
+          "amt": "20",
+          "unit": "g",
+          "linkId": ""
         },
         {
           "label": "きざみのり",
@@ -17455,15 +17461,31 @@
           "note": false
         },
         {
-          "text": "約10分ほど焼く",
-          "note": false
-        },
-        {
           "text": "弱火推奨",
           "note": true
         },
         {
-          "text": "10分ほど経過して全体に生っぽい部分が無くなってきたら火を止め木板に鉄板を移す",
+          "text": "固まりだす前に最初は底の方から混ぜる",
+          "note": false
+        },
+        {
+          "text": "1分経たないうちに固まりだすので手早く混ぜる",
+          "note": false
+        },
+        {
+          "text": "固まりだしたら混ぜるのをやめ2，3分放置",
+          "note": false
+        },
+        {
+          "text": "アルミなどで蓋をして火を消して1分ほど放置",
+          "note": false
+        },
+        {
+          "text": "底面の焼き目を確認して問題なければ鉄板を木板の上に乗せる",
+          "note": false
+        },
+        {
+          "text": "マヨネーズをかける",
           "note": false
         },
         {
@@ -17473,16 +17495,8 @@
       ],
       "media": [
         {
-          "type": "料理写真",
-          "url": "https://drive.google.com/file/d/1nUvwPfVJTs-OVBwRxPoD8eHSfiBcHdPm/view?usp=drivesdk"
-        },
-        {
           "type": "お皿写真",
           "url": "https://drive.google.com/file/d/1xVctw1jz7t1zkP2tRSbdq4vpl0OIINao/view?usp=drive_link"
-        },
-        {
-          "type": "動画",
-          "url": "https://drive.google.com/file/d/1bz0N1n1omjEh4BMX2Xg7Zes1HhiPvO7K/view?usp=drive_link"
         }
       ],
       "plating": [
@@ -17499,10 +17513,10 @@
       ],
       "comments": [],
       "suggested": [
-        "LT005",
-        "LT007",
-        "LT008",
-        "LT009"
+        "LT009",
+        "LT012",
+        "SH010",
+        "LU014"
       ]
     },
     {
@@ -18250,10 +18264,10 @@
       ],
       "comments": [],
       "suggested": [
+        "LT006",
         "LT009",
         "SH010",
-        "LU014",
-        "CO017"
+        "LU014"
       ]
     },
     {
