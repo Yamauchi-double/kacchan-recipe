@@ -598,8 +598,46 @@ function renderHome(){
 }
 
 /* ===== 視聴画面 ===== */
+/* ===== 動画の置き場（R2）ここから =====
+   ブランドが増えたら R2_BASES に1行足すだけ。
+   この枠の中は、閲覧アプリ6つと編集アプリで同じ書き方にそろえてある（直すときは全部そろえる） */
+var R2_BASES={
+  'かっちゃん':'https://pub-e28c6f799e724a8aac40aba0fdee0bda.r2.dev',
+  '坊っちゃん':'https://pub-33cbaa716428400b922c279178abff77.r2.dev',
+  'シロボシ':  'https://pub-9cd466631ced47aaa21962a7efb07573.r2.dev',
+  '試作':      'https://pub-efe33d680bf848fa88240e01f8d3fbae.r2.dev'
+};
+var r2Hit={};   // 「自分の置き場＋ファイル」→ 見つけた他の置き場。開いている間だけ覚えて、同じ動画で探し直さない
+function r2Trim(b){ return String(b||'').replace(/\/+$/,''); }
+// 再生に使うURL。前に他の置き場で見つけたファイルはそこから、それ以外は自分の置き場(own)から出す
+function r2UrlOf(path,own){ var o=r2Trim(own); return (r2Hit[o+' '+path]||o)+'/'+path; }
+// 自分の置き場に無かった path を、他の置き場ぜんぶで同時に探す。最初に見つかったURLを cb に渡す（どこにも無ければ ''）。
+// R2にCORSの設定が無く fetch では有る無しが読めないので、画面に出さない <video> に頭だけ読ませて判定する
+function r2Search(path,own,cb){
+  var o=r2Trim(own), probes=[], done=false, timer=null;
+  var others=Object.keys(R2_BASES).map(function(k){ return r2Trim(R2_BASES[k]); }).filter(function(b){ return b && b!==o; });
+  var left=others.length;
+  function finish(base){
+    if(done) return; done=true; clearTimeout(timer);
+    probes.forEach(function(v){ v.onloadedmetadata=v.onerror=null; v.removeAttribute('src'); try{ v.load(); }catch(e){} });
+    if(base) r2Hit[o+' '+path]=base;
+    cb(base ? base+'/'+path : '');
+  }
+  if(!left){ finish(''); return; }
+  timer=setTimeout(function(){ finish(''); },8000);   // 回線が詰まって返事が来ないときの保険
+  others.forEach(function(b){
+    var v=document.createElement('video');
+    v.preload='metadata'; v.muted=true;
+    v.onloadedmetadata=function(){ finish(b); };
+    v.onerror=function(){ if(--left===0) finish(''); };
+    probes.push(v);
+    v.src=b+'/'+path;
+  });
+}
+/* ===== 動画の置き場（R2）ここまで ===== */
+
 // ===== R2動画配信（iOS黒画面対策：Drive iframe→R2直配信+videoタグ）=====
-const R2_VIDEO_BASE = 'https://pub-e28c6f799e724a8aac40aba0fdee0bda.r2.dev/';
+const R2_VIDEO_BASE = R2_BASES['かっちゃん'];   // このブランドの置き場。無ければ他の置き場を探す
 const homeEl=document.getElementById('home'),watch=document.getElementById('watch'),player=document.getElementById('player'),wmain=document.getElementById('wmain'),waside=document.getElementById('waside');
 function findRecipe(id){return RECIPES.find(function(x){return x.id===id;});}
 var CURRENT_WATCH_ID = null;
@@ -623,13 +661,27 @@ function openWatch(id){
   if(vidId){
     // 動画あり → R2から<video>で直再生（iOS黒画面対策）
     var poster = photos.length ? 'https://drive.google.com/thumbnail?id='+photos[0]+'&sz=w1200' : '';
-    player.innerHTML='<video class="mainvideo" controls playsinline preload="metadata"'+(poster?' poster="'+poster+'"':'')+' src="'+R2_VIDEO_BASE+vidId+'.mp4"></video>'+closeBar;
-    // R2に未アップの動画は従来のDrive iframeにフォールバック
+    player.innerHTML='<video class="mainvideo" controls playsinline preload="metadata"'+(poster?' poster="'+poster+'"':'')+' src="'+r2UrlOf(vidId+'.mp4',R2_VIDEO_BASE)+'"></video>'+closeBar;
+    // 自分の置き場に無いときは、他のブランドの置き場を探してそこから出す。どこにも無いときだけ従来のDrive iframeにフォールバック
     var vEl = player.querySelector('video');
     if(vEl){
-      vEl.addEventListener('error', function(){
+      var toDrive=function(){
         player.innerHTML='<iframe src="https://drive.google.com/file/d/'+vidId+'/preview" allow="autoplay" allowfullscreen></iframe>'+closeBar;
-      }, {once:true});
+      };
+      var path=vidId+'.mp4', own=r2Trim(R2_VIDEO_BASE)+'/'+path, searching=false;
+      vEl.addEventListener('error', function onErr(){
+        if(searching) return;
+        if(vEl.getAttribute('src')!==own){ vEl.removeEventListener('error',onErr); toDrive(); return; }   // 他の置き場から出していて失敗したときは探し直さない
+        searching=true;
+        var playing=!vEl.paused;   // 再生を押してから無いと分かったときは、見つけた先でそのまま再生を続ける
+        r2Search(path,R2_VIDEO_BASE,function(url){
+          if(player.querySelector('video')!==vEl) return;   // 探している間に閉じた・別のレシピを開いた
+          searching=false;
+          if(!url){ toDrive(); return; }
+          vEl.src=url;
+          if(playing){ try{ var pr=vEl.play(); if(pr && pr.catch) pr.catch(function(){}); }catch(e){} }
+        });
+      });
     }
   } else if(photos.length){
     // 動画なし・写真あり → 先頭写真をメイン表示
